@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi-paperi-sakset</title>
+    <style>
+      body {
+        max-width: 42rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #202124;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+
+      fieldset {
+        margin: 1rem 0;
+        padding: 1rem;
+        border: 1px solid #b8bec5;
+        border-radius: 0.5rem;
+      }
+
+      label {
+        display: inline-block;
+        margin: 0.35rem 1rem 0.35rem 0;
+      }
+
+      button {
+        padding: 0.55rem 0.9rem;
+        border: 0;
+        border-radius: 0.35rem;
+        background: #174ea6;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .virhe {
+        padding: 0.75rem;
+        border-left: 4px solid #b3261e;
+        background: #fce8e6;
+      }
+
+      .tilanne {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Kivi-paperi-sakset</h1>
+
+      {% if virhe %}
+        <p class="virhe" role="alert">{{ virhe }}</p>
+      {% endif %}
+
+      {% if peli %}
+        <h2>{{ pelimuodot[peli.pelimuoto] }}</h2>
+        <section class="tilanne" aria-label="Pelitilanne">
+          <p>Pelaaja 1: <strong>{{ peli.tuomari.ekan_pisteet }}</strong></p>
+          <p>
+            {% if peli.pelimuoto == "kaksinpeli" %}
+              Pelaaja 2
+            {% else %}
+              Tekoäly
+            {% endif %}
+            : <strong>{{ peli.tuomari.tokan_pisteet }}</strong>
+          </p>
+          <p>Tasapelit: <strong>{{ peli.tuomari.tasapelit }}</strong></p>
+        </section>
+
+        {% if peli.viimeisin_kierros %}
+          <h3>Viime kierroksen siirrot</h3>
+          <p>
+            Pelaaja 1: {{ siirto_nimet[peli.viimeisin_kierros.eka] }} —
+            {% if peli.pelimuoto == "kaksinpeli" %}
+              Pelaaja 2
+            {% else %}
+              Tekoäly
+            {% endif %}
+            : {{ siirto_nimet[peli.viimeisin_kierros.toka] }}
+          </p>
+        {% endif %}
+
+        <form action="{{ url_for('siirto') }}" method="post">
+          <fieldset>
+            <legend>Pelaaja 1 — valitse siirto</legend>
+            {% for siirto, nimi in siirto_nimet.items() %}
+              <label>
+                <input type="radio" name="eka" value="{{ siirto }}" required>
+                {{ nimi }}
+              </label>
+            {% endfor %}
+          </fieldset>
+
+          {% if peli.pelimuoto == "kaksinpeli" %}
+            <fieldset>
+              <legend>Pelaaja 2 — valitse siirto</legend>
+              {% for siirto, nimi in siirto_nimet.items() %}
+                <label>
+                  <input type="radio" name="toka" value="{{ siirto }}" required>
+                  {{ nimi }}
+                </label>
+              {% endfor %}
+            </fieldset>
+          {% endif %}
+
+          <button type="submit">Pelaa kierros</button>
+        </form>
+
+        <form action="{{ url_for('uudelleen') }}" method="post">
+          <button type="submit">Aloita uusi peli</button>
+        </form>
+      {% else %}
+        <h2>Valitse pelimuoto</h2>
+        <form action="{{ url_for('aloita') }}" method="post">
+          <fieldset>
+            <legend>Pelimuoto</legend>
+            {% for avain, nimi in pelimuodot.items() %}
+              <label>
+                <input type="radio" name="pelimuoto" value="{{ avain }}" required>
+                {{ nimi }}
+              </label>
+            {% endfor %}
+          </fieldset>
+          <button type="submit">Aloita peli</button>
+        </form>
+      {% endif %}
+    </main>
+  </body>
+</html>
