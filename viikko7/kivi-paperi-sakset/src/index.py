@@ -19,7 +19,8 @@ def main():
 
         print(
             "Peli päättyy, kun pelaaja antaa virheellisen siirron "
-            "tai jompikumpi pelaaja saavuttaa viisi voittoa."
+            "tai jompikumpi pelaaja saavuttaa vähintään kolme voittoa "
+            "ja johtaa vähintään kahdella voitolla."
         )
         peli.pelaa()
 

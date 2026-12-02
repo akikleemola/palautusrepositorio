@@ -31,11 +31,11 @@ class Tuomari:
         )
 
     def voittaja(self):
-        if self.ekan_pisteet >= self.VOITTO_RAJA:
+        if not self.peli_paattynyt():
+            return None
+        if self.ekan_pisteet > self.tokan_pisteet:
             return 1
-        if self.tokan_pisteet >= self.VOITTO_RAJA:
-            return 2
-        return None
+        return 2
 
     def __str__(self):
         return f"Pelitilanne: {self.ekan_pisteet} - {self.tokan_pisteet}\nTasapelit: {self.tasapelit}"

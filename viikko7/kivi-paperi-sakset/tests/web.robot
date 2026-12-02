@@ -65,6 +65,23 @@ Tilanteessa 3-2 peli jatkuu
     Should Not Contain    ${page_text}    Peli päättyi
     Wait For Elements State    css=form[action="/siirto"]    visible
 
+Tilanteessa 3-5 toinen pelaaja voittaa
+    Start Game    kaksinpeli
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    s    k
+    Play Round    s    k
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Pelaaja 1: 3
+    Should Contain    ${page_text}    Pelaaja 2 : 5
+    Should Contain    ${page_text}    Peli päättyi
+    Should Contain    ${page_text}    Voittaja: Pelaaja 2
+    Wait For Elements State    css=form[action="/siirto"]    detached
+
 Tilanteessa 3-1 ensimmäinen pelaaja voittaa
     Start Game    kaksinpeli
     Play Round    k    s
