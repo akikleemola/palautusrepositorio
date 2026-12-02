@@ -26,6 +26,22 @@ Tasapeli kirjataan
     Should Contain    ${page_text}    Pelaaja 1: 0
     Should Contain    ${page_text}    Pelaaja 2 : 0
 
+Kierroshistoria kasvaa voittaja- ja tasapelituloksilla
+    Start Game    kaksinpeli
+    Play Round    k    s
+    Play Round    p    p
+    ${row_count}=    Get Element Count    css=table tbody tr
+    Should Be Equal As Integers    ${row_count}    2
+    ${first_round}=    Get Text    css=table tbody tr:nth-child(1)
+    Should Contain    ${first_round}    1
+    Should Contain    ${first_round}    Kivi
+    Should Contain    ${first_round}    Sakset
+    Should Contain    ${first_round}    Pelaaja 1 voitti
+    ${second_round}=    Get Text    css=table tbody tr:nth-child(2)
+    Should Contain    ${second_round}    2
+    Should Contain    ${second_round}    Paperi
+    Should Contain    ${second_round}    Tasapeli
+
 Kaksinpeli päättyy ensimmäisen pelaajan viidenteen voittoon
     Start Game    kaksinpeli
     Play Round    k    k
@@ -90,6 +106,7 @@ Uusi peli nollaa tilanteen
     Should Contain    ${page_text}    Pelaaja 1: 0
     Should Contain    ${page_text}    Pelaaja 2 : 0
     Should Contain    ${page_text}    Tasapelit: 0
+    Should Contain    ${page_text}    Ei vielä pelattuja kierroksia.
 
 *** Keywords ***
 Start Isolated Browser

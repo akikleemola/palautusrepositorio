@@ -14,10 +14,13 @@ class Tuomari:
 
         if self._tasapeli(ekan_siirto, tokan_siirto):
             self.tasapelit = self.tasapelit + 1
+            return None
         elif self._eka_voittaa(ekan_siirto, tokan_siirto):
             self.ekan_pisteet = self.ekan_pisteet + 1
-        else:
-            self.tokan_pisteet = self.tokan_pisteet + 1
+            return 1
+
+        self.tokan_pisteet = self.tokan_pisteet + 1
+        return 2
 
     def peli_paattynyt(self):
         return (

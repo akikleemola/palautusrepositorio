@@ -47,6 +47,26 @@
         gap: 2rem;
         flex-wrap: wrap;
       }
+
+      .historia {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 0.5rem;
+        border-bottom: 1px solid #b8bec5;
+        text-align: left;
+      }
+
+      thead {
+        background: #f2f4f7;
+      }
     </style>
   </head>
   <body>
@@ -84,6 +104,50 @@
             : {{ siirto_nimet[peli.viimeisin_kierros.toka] }}
           </p>
         {% endif %}
+
+        <h3>Kierroshistoria</h3>
+        <div class="historia">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Kierros</th>
+                <th scope="col">Pelaaja 1</th>
+                <th scope="col">
+                  {% if peli.pelimuoto == "kaksinpeli" %}
+                    Pelaaja 2
+                  {% else %}
+                    Tekoäly
+                  {% endif %}
+                </th>
+                <th scope="col">Tulos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for kierros in peli.kierroshistoria %}
+                <tr>
+                  <td>{{ kierros.numero }}</td>
+                  <td>{{ siirto_nimet[kierros.eka] }}</td>
+                  <td>{{ siirto_nimet[kierros.toka] }}</td>
+                  <td>
+                    {% if kierros.voittaja is none %}
+                      Tasapeli
+                    {% elif kierros.voittaja == 1 %}
+                      Pelaaja 1 voitti
+                    {% elif peli.pelimuoto == "kaksinpeli" %}
+                      Pelaaja 2 voitti
+                    {% else %}
+                      Tekoäly voitti
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="4">Ei vielä pelattuja kierroksia.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
 
         {% if peli.peli_paattynyt %}
           <h3>Peli päättyi</h3>

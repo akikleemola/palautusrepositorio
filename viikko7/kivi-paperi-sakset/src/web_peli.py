@@ -19,6 +19,7 @@ class WebPeli:
         self.pelimuoto = pelimuoto
         self.tuomari = Tuomari()
         self.viimeisin_kierros = None
+        self.kierroshistoria = []
         self._ensimmainen_kierros = True
 
         if pelimuoto == "tekoaly":
@@ -52,8 +53,18 @@ class WebPeli:
                 self._tekoaly.aseta_siirto(ekan_siirto)
             self._ensimmainen_kierros = False
 
-        self.tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
+        kierroksen_voittaja = self.tuomari.kirjaa_siirto(
+            ekan_siirto, tokan_siirto
+        )
         self.viimeisin_kierros = {
             "eka": ekan_siirto,
             "toka": tokan_siirto,
         }
+        self.kierroshistoria.append(
+            {
+                "numero": len(self.kierroshistoria) + 1,
+                "eka": ekan_siirto,
+                "toka": tokan_siirto,
+                "voittaja": kierroksen_voittaja,
+            }
+        )
