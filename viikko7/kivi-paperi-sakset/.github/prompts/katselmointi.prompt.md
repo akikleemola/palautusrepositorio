@@ -1,6 +1,11 @@
 ---
 description: Katselmoi koko projektin koodi ja testit
-agent: ask
+agent: agent
+tools:
+  - read/readFile
+  - search/fileSearch
+  - search/listDirectory
+  - search/textSearch
 ---
 
 Katselmoi nykyisen workspacen koko projekti ja raportoi löydökset
