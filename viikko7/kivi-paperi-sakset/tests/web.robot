@@ -42,15 +42,38 @@ Kierroshistoria kasvaa voittaja- ja tasapelituloksilla
     Should Contain    ${second_round}    Paperi
     Should Contain    ${second_round}    Tasapeli
 
-Kaksinpeli päättyy ensimmäisen pelaajan viidenteen voittoon
+Tilanteessa 2-0 peli jatkuu
     Start Game    kaksinpeli
-    Play Round    k    k
-    FOR    ${index}    IN RANGE    5
-        Play Round    k    s
-    END
+    Play Round    k    s
+    Play Round    k    s
     ${page_text}=    Get Text    body
-    Should Contain    ${page_text}    Tasapelit: 1
-    Should Contain    ${page_text}    Pelaaja 1: 5
+    Should Contain    ${page_text}    Pelaaja 1: 2
+    Should Contain    ${page_text}    Pelaaja 2 : 0
+    Should Not Contain    ${page_text}    Peli päättyi
+    Wait For Elements State    css=form[action="/siirto"]    visible
+
+Tilanteessa 3-2 peli jatkuu
+    Start Game    kaksinpeli
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Pelaaja 1: 3
+    Should Contain    ${page_text}    Pelaaja 2 : 2
+    Should Not Contain    ${page_text}    Peli päättyi
+    Wait For Elements State    css=form[action="/siirto"]    visible
+
+Tilanteessa 3-1 ensimmäinen pelaaja voittaa
+    Start Game    kaksinpeli
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    k    s
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Pelaaja 1: 3
+    Should Contain    ${page_text}    Pelaaja 2 : 1
     Should Contain    ${page_text}    Peli päättyi
     Should Contain    ${page_text}    Voittaja: Pelaaja 1
     Wait For Elements State    css=form[action="/siirto"]    detached
@@ -58,17 +81,51 @@ Kaksinpeli päättyy ensimmäisen pelaajan viidenteen voittoon
     Should Be Equal As Integers    ${status}    409
     Go To    ${BASE_URL}
     ${page_text}=    Get Text    body
-    Should Contain    ${page_text}    Pelaaja 1: 5
-    Should Contain    ${page_text}    Pelaaja 2 : 0
+    Should Contain    ${page_text}    Pelaaja 1: 3
+    Should Contain    ${page_text}    Pelaaja 2 : 1
 
-Kaksinpeli päättyy myös toisen pelaajan viidenteen voittoon
+Tilanteessa 1-3 toinen pelaaja voittaa
     Start Game    kaksinpeli
-    FOR    ${index}    IN RANGE    5
-        Play Round    s    k
-    END
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    s    k
     ${page_text}=    Get Text    body
-    Should Contain    ${page_text}    Pelaaja 2 : 5
+    Should Contain    ${page_text}    Pelaaja 1: 1
+    Should Contain    ${page_text}    Pelaaja 2 : 3
+    Should Contain    ${page_text}    Peli päättyi
     Should Contain    ${page_text}    Voittaja: Pelaaja 2
+    Wait For Elements State    css=form[action="/siirto"]    detached
+
+Tilanteessa 4-3 peli jatkuu
+    Start Game    kaksinpeli
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Pelaaja 1: 4
+    Should Contain    ${page_text}    Pelaaja 2 : 3
+    Should Not Contain    ${page_text}    Peli päättyi
+    Wait For Elements State    css=form[action="/siirto"]    visible
+
+Tilanteessa 4-2 peli päättyy
+    Start Game    kaksinpeli
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    k    s
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Pelaaja 1: 4
+    Should Contain    ${page_text}    Pelaaja 2 : 2
+    Should Contain    ${page_text}    Peli päättyi
+    Should Contain    ${page_text}    Voittaja: Pelaaja 1
+    Wait For Elements State    css=form[action="/siirto"]    detached
 
 Tavallista tekoälyä vastaan voi pelata
     Start Game    tekoaly
@@ -86,17 +143,18 @@ Parannettua tekoälyä vastaan voi pelata
     Should Contain    ${page_text}    Viime kierroksen siirrot
     Should Contain    ${page_text}    Tekoäly : Kivi
 
-Tavallinen tekoäly päättää pelin viidellä voitolla
-    Play Against AI Until Finished    tekoaly
+Tavallinen tekoäly voittaa kolmella voitolla ja kahden johdolla
+    Play Against AI Until Finished    tekoaly    k    p    s
 
-Parannettu tekoäly päättää pelin viidellä voitolla
-    Play Against AI Until Finished    parempi_tekoaly
+Parannettu tekoäly voittaa kolmella voitolla ja kahden johdolla
+    Play Against AI Until Finished    parempi_tekoaly    s    s    s
 
 Uusi peli nollaa tilanteen
     Start Game    kaksinpeli
-    FOR    ${index}    IN RANGE    5
-        Play Round    k    s
-    END
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    k    s
     ${page_text}=    Get Text    body
     Should Contain    ${page_text}    Peli päättyi
     Click    text=Aloita uusi peli
@@ -130,19 +188,13 @@ Play Round
     Wait For Elements State    text=Viime kierroksen siirrot    visible
 
 Play Against AI Until Finished
-    [Arguments]    ${mode}
+    [Arguments]    ${mode}    ${first_move}    ${second_move}    ${third_move}
     Start Game    ${mode}
-    FOR    ${index}    IN RANGE    20
-        ${page_text}=    Get Text    body
-        ${finished}=    Run Keyword And Return Status    Should Contain    ${page_text}    Peli päättyi
-        IF    ${finished}
-            BREAK
-        END
-        Play Round    k
-    END
+    Play Round    ${first_move}
+    Play Round    ${second_move}
+    Play Round    ${third_move}
     ${page_text}=    Get Text    body
     Should Contain    ${page_text}    Peli päättyi
-    Should Contain    ${page_text}    Voittaja:
-    ${scores}=    Get Text    css=.tilanne
-    Should Match Regexp    ${scores}    (Pelaaja 1: 5|Tekoäly : 5)
+    Should Contain    ${page_text}    Voittaja: Tekoäly
+    Should Contain    ${page_text}    Tekoäly : 3
     Wait For Elements State    css=form[action="/siirto"]    detached
