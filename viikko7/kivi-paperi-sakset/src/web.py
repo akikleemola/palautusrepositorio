@@ -1,3 +1,4 @@
+import os
 import secrets
 import uuid
 
@@ -59,6 +60,8 @@ def siirto():
     peli = _hae_peli()
     if peli is None:
         return _nayta_sivu("Aloita ensin uusi peli.", 400)
+    if peli.peli_paattynyt:
+        return _nayta_sivu("Peli on jo päättynyt. Aloita uusi peli.", 409)
 
     ekan_siirto = request.form.get("eka")
     if ekan_siirto not in SIIRROT:
@@ -83,4 +86,4 @@ def uudelleen():
 
 
 if __name__ == "__main__":
-    app.run()
+    app.run(port=int(os.environ.get("PORT", 5000)))

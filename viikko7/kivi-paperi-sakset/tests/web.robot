@@ -26,6 +26,34 @@ Tasapeli kirjataan
     Should Contain    ${page_text}    Pelaaja 1: 0
     Should Contain    ${page_text}    Pelaaja 2 : 0
 
+Kaksinpeli päättyy ensimmäisen pelaajan viidenteen voittoon
+    Start Game    kaksinpeli
+    Play Round    k    k
+    FOR    ${index}    IN RANGE    5
+        Play Round    k    s
+    END
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Tasapelit: 1
+    Should Contain    ${page_text}    Pelaaja 1: 5
+    Should Contain    ${page_text}    Peli päättyi
+    Should Contain    ${page_text}    Voittaja: Pelaaja 1
+    Wait For Elements State    css=form[action="/siirto"]    detached
+    ${status}=    Evaluate JavaScript    ${None}    async () => { const response = await fetch('/siirto', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'eka=k&toka=s' }); return response.status; }
+    Should Be Equal As Integers    ${status}    409
+    Go To    ${BASE_URL}
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Pelaaja 1: 5
+    Should Contain    ${page_text}    Pelaaja 2 : 0
+
+Kaksinpeli päättyy myös toisen pelaajan viidenteen voittoon
+    Start Game    kaksinpeli
+    FOR    ${index}    IN RANGE    5
+        Play Round    s    k
+    END
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Pelaaja 2 : 5
+    Should Contain    ${page_text}    Voittaja: Pelaaja 2
+
 Tavallista tekoälyä vastaan voi pelata
     Start Game    tekoaly
     Play Round    k
@@ -42,10 +70,19 @@ Parannettua tekoälyä vastaan voi pelata
     Should Contain    ${page_text}    Viime kierroksen siirrot
     Should Contain    ${page_text}    Tekoäly : Kivi
 
+Tavallinen tekoäly päättää pelin viidellä voitolla
+    Play Against AI Until Finished    tekoaly
+
+Parannettu tekoäly päättää pelin viidellä voitolla
+    Play Against AI Until Finished    parempi_tekoaly
+
 Uusi peli nollaa tilanteen
     Start Game    kaksinpeli
-    Play Round    k    s
-    Play Round    p    p
+    FOR    ${index}    IN RANGE    5
+        Play Round    k    s
+    END
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Peli päättyi
     Click    text=Aloita uusi peli
     Wait For Elements State    text=Valitse pelimuoto    visible
     Start Game    kaksinpeli
@@ -74,3 +111,21 @@ Play Round
     END
     Click    text=Pelaa kierros
     Wait For Elements State    text=Viime kierroksen siirrot    visible
+
+Play Against AI Until Finished
+    [Arguments]    ${mode}
+    Start Game    ${mode}
+    FOR    ${index}    IN RANGE    20
+        ${page_text}=    Get Text    body
+        ${finished}=    Run Keyword And Return Status    Should Contain    ${page_text}    Peli päättyi
+        IF    ${finished}
+            BREAK
+        END
+        Play Round    k
+    END
+    ${page_text}=    Get Text    body
+    Should Contain    ${page_text}    Peli päättyi
+    Should Contain    ${page_text}    Voittaja:
+    ${scores}=    Get Text    css=.tilanne
+    Should Match Regexp    ${scores}    (Pelaaja 1: 5|Tekoäly : 5)
+    Wait For Elements State    css=form[action="/siirto"]    detached

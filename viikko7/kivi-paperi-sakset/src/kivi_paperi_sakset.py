@@ -17,6 +17,8 @@ class KiviPaperiSakset:
 
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
+            if tuomari.peli_paattynyt():
+                break
 
         print("Kiitos!")
         print(tuomari)

@@ -85,31 +85,45 @@
           </p>
         {% endif %}
 
-        <form action="{{ url_for('siirto') }}" method="post">
-          <fieldset>
-            <legend>Pelaaja 1 — valitse siirto</legend>
-            {% for siirto, nimi in siirto_nimet.items() %}
-              <label>
-                <input type="radio" name="eka" value="{{ siirto }}" required>
-                {{ nimi }}
-              </label>
-            {% endfor %}
-          </fieldset>
-
-          {% if peli.pelimuoto == "kaksinpeli" %}
+        {% if peli.peli_paattynyt %}
+          <h3>Peli päättyi</h3>
+          <p role="status">
+            Voittaja:
+            {% if peli.voittaja == 1 %}
+              Pelaaja 1
+            {% elif peli.pelimuoto == "kaksinpeli" %}
+              Pelaaja 2
+            {% else %}
+              Tekoäly
+            {% endif %}
+          </p>
+        {% else %}
+          <form action="{{ url_for('siirto') }}" method="post">
             <fieldset>
-              <legend>Pelaaja 2 — valitse siirto</legend>
+              <legend>Pelaaja 1 — valitse siirto</legend>
               {% for siirto, nimi in siirto_nimet.items() %}
                 <label>
-                  <input type="radio" name="toka" value="{{ siirto }}" required>
+                  <input type="radio" name="eka" value="{{ siirto }}" required>
                   {{ nimi }}
                 </label>
               {% endfor %}
             </fieldset>
-          {% endif %}
 
-          <button type="submit">Pelaa kierros</button>
-        </form>
+            {% if peli.pelimuoto == "kaksinpeli" %}
+              <fieldset>
+                <legend>Pelaaja 2 — valitse siirto</legend>
+                {% for siirto, nimi in siirto_nimet.items() %}
+                  <label>
+                    <input type="radio" name="toka" value="{{ siirto }}" required>
+                    {{ nimi }}
+                  </label>
+                {% endfor %}
+              </fieldset>
+            {% endif %}
+
+            <button type="submit">Pelaa kierros</button>
+          </form>
+        {% endif %}
 
         <form action="{{ url_for('uudelleen') }}" method="post">
           <button type="submit">Aloita uusi peli</button>

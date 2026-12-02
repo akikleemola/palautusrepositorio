@@ -28,7 +28,18 @@ class WebPeli:
         else:
             self._tekoaly = None
 
+    @property
+    def peli_paattynyt(self):
+        return self.tuomari.peli_paattynyt()
+
+    @property
+    def voittaja(self):
+        return self.tuomari.voittaja()
+
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
+        if self.peli_paattynyt:
+            raise ValueError("Peli on jo päättynyt")
+
         if ekan_siirto not in SIIRROT:
             raise ValueError("Ensimmäisen pelaajan siirto ei kelpaa")
 
