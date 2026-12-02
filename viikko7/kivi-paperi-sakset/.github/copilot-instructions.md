@@ -9,3 +9,6 @@
 - Älä toteuta pelilogiikkaa uudelleen web-käyttöliittymään.
 - Hyödynnä erityisesti nykyistä Tuomari-luokkaa ja tekoälyluokkia.
 - Pidä käyttöliittymän käsittely erillään pelilogiikasta.
+- Web-käyttöliittymän Robot Framework -testit ajetaan projektin juuresta komennolla
+  `bash run_robot_tests.sh`. Testit käyttävät Browser-kirjastoa; asenna sen selain
+  komennolla `uv run rfbrowser install chromium`.
