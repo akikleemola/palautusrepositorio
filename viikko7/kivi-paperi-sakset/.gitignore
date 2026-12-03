@@ -18,5 +18,7 @@ report.html
 selenium-screenshot-*.png
 
 # Editorit ja käyttöjärjestelmä
-.vscode
+.vscode/*
+!.vscode/mcp.json
+.playwright-mcp/
 .DS_Store
